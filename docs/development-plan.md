@@ -1,48 +1,13 @@
-# 開発方針と次の工程
+# 開発計画
 
-## 完了したPoC
+各工程は明示的な指示に従い開始する。技術選定やPoCの結果を先取りしない。
 
-2026-09-15時点でFirefox＋InboxSDK 2.2.24の実機PoCは成立しています。最初のIssue候補だった「Firefox＋InboxSDKでGmail連携を検証する」は、取得範囲と制約を明らかにする技術検証として次工程へ進める状態です。RFCヘッダーが公開APIでは取得不能であることも検証成果です。
+| 工程 | 開始条件 | 範囲 | 完了条件 |
+| --- | --- | --- | --- |
+| Phase 0 | 方針転換の指示 | 旧実装保存、リポジトリ再構成、要求・基本方針・規約・計画・受入条件 | 保存を確認し、英語README.mdと日本語README.ja.md、各文書の整合・リンク・ライセンス・差分・秘密情報を確認。製品コードや依存を追加しない。 |
+| Phase 1 | Phase 0完了と着手指示 | 既存WebメールやGmailクライアント、公式API、ライブラリ、ライセンスを調査。WhelkMail、Roundcube、SnappyMail、Cypht等に限定しない | 新規候補と開発状況も含め実装・ライセンス・要求適合性を比較し、PoC候補と根拠を記録。 |
+| Phase 2 | Phase 1結果と着手指示 | 結果に基づきPoCを計画し、複数OAuth、Gmail API、Gmail／外部SMTP、保存とスレッド、routing、同期復旧、MIME・HTML・CID・添付、People APIを検証 | 重要な成立性と制約、未検証事項を記録。外部SMTPの送信済み保存と公式UI上のスレッド統合を最重要とする。 |
+| Phase 3 | 必要な調査・PoC結果と着手指示 | アーキテクチャと技術スタック選定、製品設計 | 根拠付き選定、要求・設計・テスト計画を確定。 |
+| Phase 4以降 | Phase 3完了と着手指示 | 段階的製品実装 | 各段階で確定した要求と受入条件を満たす。 |
 
-- 最小Firefox shimでSDKロード・Compose検出成功。
-- New／Reply／Forwardのmode、To/Cc/Bcc・Subject・本文text/HTML・Gmail内部ID取得を実機確認。
-- 三点メニューのfresh pendingと下部Replyの最後のMessageViewによるsource解決を確認。
-- visible宛先から登録独自ドメイン→yubinbox、未登録Gmail→gmail nativeのauto routingを確認。
-- Reply／Reply Allは区別しない。Forward優先、New／Forwardは返信元探索なし。
-- 現在63テスト成功。実モジュールを通すReply source→recipient→sending-dataの統合テスト、New／Forward回帰あり。
-
-InboxSDKを次工程の基盤として進めます。全環境での互換性や実送信まで完了したとは扱いません。[検証結果](inboxsdk-poc-results.md)に現在の結果と当時の履歴を分けて記録しています。
-
-## 決定済みの送信判断
-
-Replyはvisible recipient emails優先、fullは補助です。登録Identity単一一致はauto、取得済みで0件一致はGmail nativeへauto fallback、取得不能・複数一致だけmanual-requiredです。Gmailアドレス登録や未登録Identityの生成、ドメイン末尾推測は不要です。自動決定時は送信元確認表示を必須・通常変更不可とし、New／Forwardはユーザー選択予定です。Gmail Composeが作った内容をそのまま使います。
-
-PoCのIdentityはconfig.local.jsonに登録します。将来はGatewayを管理元としAPIから取得、Gateway URL／Tokenは拡張設定画面で変更可能にします。設定変更のたびに再ビルドする本番設計にはしません。
-
-## PoC後の小さな開発順序
-
-以下は次工程候補で、まだ実装していません。
-
-1. **送信APIの最小契約**：Identity一覧と送信要求、本文形式・サイズ、認証・エラー、SMTP受付と配送の違い、重複送信を整理する。RFC返信ヘッダー未対応を明示する。
-2. **Gateway最小実装**：言語・永続化を選び、Bearer認証・From検証・単一Identity／Profileの汎用SMTP配送から始める。SMTP2GO専用にしない。
-3. **拡張設定・確認UI**：Gateway URL／Token、APIからのIdentity取得、Replyのread-only確認、New／Forwardの選択、manual-required時のfallbackを設計する。
-4. **隔離環境で送信検証**：RFC返信ヘッダーの取得・生成方針を決め、Gmail／Thunderbird等のthreading、Archive BCC、Token失効、エラー・再送を確認する。
-5. **常用の管理・運用**：管理UI、永続ボリューム、Docker、ログ、公開／LAN管理境界を実装・検証する。
-
-今回の作業はドキュメント同期のみです。Gateway・SMTP・UIを先行実装しません。必要な依存だけを追加し、Provider frameworkや複雑なDIは先に導入しません。
-
-## 未決定・未実装事項
-
-- Gatewayの言語・フレームワーク・データベース、永続化・秘密情報暗号化・鍵管理・バックアップ。
-- APIスキーマ、Identity取得パス、バージョニング、サイズ制限、添付ファイル・通常BCCの配送契約。
-- RFC Message-ID／References／In-Reply-Toの取得・生成方法、SMTP threadingとArchive BCC実送信検証。
-- Token生成・ハッシュ方式、拡張内保存、失効・権限範囲、通信権限とCORS。
-- SMTP TLS・タイムアウト・再送・冪等性、同期／非同期送信。
-- 管理UI認証・初期セットアップ・CSRF、プロキシ信頼・ポート分離・TLS終端、ログ項目・保持期間。
-- 完成版UI、他ブラウザ、Tailscale、Gateway内簡易作成画面の具体仕様。
-
-返信Identity routingそのもの、Gmail fallback、New／Forward modeは未決定事項から除外します。Gmail内部Message IDをRFC Message-IDとして使うことはしません。
-
-## 開発・記録方針
-
-PoCはInboxSDKを固定依存とし、Node標準機能でビルド・テストします。実メール・個人情報・秘密情報をコミットせず、検証結果は匿名化します。依存追加時は名称・版・入手元・ライセンスを確認し、第三者の著作権表示・ライセンス全文・必要なNOTICEをソースと配布物に保持します。
+Phase 0の対象は文書と整理のみ。Phase 1以降には着手していない。

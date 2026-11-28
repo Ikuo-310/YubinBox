@@ -4,7 +4,12 @@
 
 ## [Unreleased]
 
-### 現在の到達点（2026-09-15）
+### Phase 0：方針転換
+
+- Gmail専用のセルフホストWebメールクライアントへ転換し、要求・設計方針・開発計画・検証計画を整理。新方式は未実装・未検証。
+- 旧実装はブランチ `legacy/browser-extension` とタグ `legacy-extension-poc` に保存。以下は旧方式の開発履歴。
+
+### 旧方式の到達点（2026-09-15）
 
 - Firefox実機でInboxSDK 2.2.24、New／Reply／Forward、Reply sourceとIdentity routingを確認済み。
 - 登録独自ドメインReplyはyubinbox、取得済み宛先の未登録Replyはgmail nativeへauto fallback。Gmail Identity登録不要で、未登録Identityは生成しない。
